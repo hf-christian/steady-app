@@ -142,6 +142,16 @@ button.link { background: none; border: 0; padding: 0; min-height: 0; color: var
 .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; background: var(--subtle); border-radius: var(--radius-md); padding: var(--s3) 0; }
 .stat { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 0 var(--s4); }
 .stat + .stat { border-left: 1px solid var(--line); }
+/* DDD 8.10: the learning card's three-step meter */
+.meter { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.meter li { display: flex; flex-direction: column; gap: 6px; font-size: 0.72rem; font-weight: 700; color: var(--muted); line-height: 1.2; }
+.meter li::before { content: ''; height: 6px; border-radius: var(--pill); background: var(--subtle); }
+.meter li.on::before { background: var(--accent); }
+.meter li[aria-current] { color: var(--ink); }
+.told { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; }
+/* DDD 8.10: four stats sit 2 by 2, so they stay readable at phone width */
+.stats.four { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--s3); }
+.stats.four .stat:nth-child(3) { border-left: 0; }
 .stat b { font-family: var(--display); font-size: 1.2rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .bar { height: 6px; border-radius: var(--pill); background: var(--subtle); overflow: hidden; }
 .bar > i { display: block; height: 100%; background: var(--accent); border-radius: var(--pill); transform-origin: left; }
@@ -358,6 +368,10 @@ footer { font-size: 0.8rem; color: var(--muted); text-align: center; padding-top
 }
 @media (max-width: 380px) { .kept { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .stat { padding: 0 var(--s3); } .two { grid-template-columns: minmax(0, 1fr); } .run .big { font-size: 3rem; } }
 
+.bin { position: relative; height: 62px; display: flex; justify-content: center; align-items: flex-end; color: var(--muted); margin: var(--s2) 0; }
+.bin .drop { position: absolute; top: 0; left: calc(50% - 13px); opacity: 0; }
+.bin .can { position: relative; z-index: 1; display: flex; }
+
 /* motion: short and purposeful, and none at all for people who ask for less */
 @media (prefers-reduced-motion: no-preference) {
   body, .card, .stats, .tile { transition: background-color .3s var(--ease), border-color .3s var(--ease), color .3s var(--ease); }
@@ -373,6 +387,11 @@ footer { font-size: 0.8rem; color: var(--muted); text-align: center; padding-top
   @keyframes settle { 0% { transform: scale(.9); } 60% { transform: scale(1.1); } 100% { transform: scale(1.04); } }
   @keyframes pop { 0% { transform: scale(.85); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
   .checkin.done .tick { animation: pop .4s var(--ease); }
+  /* DDD 8.10 Part 3: each clean habit drops into the bin, one after another, then the tick pops (about 1 second) */
+  .bin .drop { animation: bindrop .45s var(--ease) calc(var(--i) * .25s) both; }
+  @keyframes bindrop { 0% { transform: translateY(-12px); opacity: 0; } 20% { opacity: 1; } 65% { opacity: 1; } 100% { transform: translateY(30px) scale(.55); opacity: 0; } }
+  .checkin.binplay .tick { animation: popin .4s var(--ease) calc(var(--n) * .25s + .3s) both; }
+  @keyframes popin { 0% { transform: scale(0); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
   .week .day.today i { animation: breathe 2.4s ease-in-out infinite; }
   .crave-dial .ring { transition: stroke-dashoffset 1s linear; }
   .breath:not(.still) { animation: breath456 15s linear infinite; }
@@ -629,7 +648,9 @@ const LUCIDE = {
   'plus': '<path d="M5 12h14"/><path d="M12 5v14"/>',
   'circle-plus': '<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/>',
   'check': '<path d="M20 6 9 17l-5-5"/>',
+  'trash-2': '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>',
   'piggy-bank': '<path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/><path d="M16 11h.01"/>',
+  'cigarette-off': '<path d="M12 12H3a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h13"/><path d="M18 8c0-2.5-2-2.5-2-5"/><path d="m2 2 20 20"/><path d="M21 12a1 1 0 0 1 1 1v2a1 1 0 0 1-.5.866"/><path d="M22 8c0-2.5-2-2.5-2-5"/><path d="M7 12v4"/>',
   'trophy': '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
 };
 // ---------- pixel icons: 12x12 grids. k ink, w white, a teal, g gold, r red, m grey, n brown ----------
@@ -812,10 +833,26 @@ function progress(h) {
   for (const s of slips) { longest = Math.max(longest, dayNum(s) - dayNum(prev)); prev = s; }
   longest = Math.max(longest, run);
   const saved = clean * (Number(h.cost) || 0);
+  // DDD 8.10: cigarettes not smoked follows the money-saved rule (clean days x a day), so a slip never takes any away
+  const notSmoked = h.type === 'smoking' && Number.isInteger(h.perDay) ? clean * h.perDay : null;
   const next = MILESTONES.find(([d]) => d > clean);
   const prevM = [...MILESTONES].reverse().find(([d]) => d <= clean);
-  return { clean, run, longest, saved, next, prevM, slipToday: slips.includes(today) };
+  return { clean, run, longest, saved, notSmoked, next, prevM, slipToday: slips.includes(today) };
 }
+// DDD 8.10 Part 1: two optional answers on smoking habits only. Blank means not set. `years` is used only in a kind
+// line (Part 2), never for health facts or milestones (that would be medical advice).
+const PER_DAY_MAX = 200, YEARS_MAX = 80;
+const perDayOk = n => Number.isInteger(n) && n >= 1 && n <= PER_DAY_MAX;
+const yearsOk = n => Number.isInteger(n) && n >= 0 && n <= YEARS_MAX;
+function smokingAnswers(perDay, years) {
+  const num = v => { const s = String(v ?? '').trim(); return s ? Number(s) : undefined; };
+  const p = num(perDay), y = num(years);
+  if (p !== undefined && !perDayOk(p)) return { error: `Cigarettes a day is a whole number from 1 to ${PER_DAY_MAX}` };
+  if (y !== undefined && !yearsOk(y)) return { error: `Years smoked is a whole number from 0 to ${YEARS_MAX}` };
+  return { perDay: p, years: y };
+}
+// Sets or clears both answers on a habit, so an unset answer never leaves an empty key behind.
+function setSmoking(h, a) { for (const k of ['perDay', 'years']) { if (a[k] === undefined) delete h[k]; else h[k] = a[k]; } }
 const money = (amount, cur) => {
   try { return new Intl.NumberFormat(undefined, { style: 'currency', currency: cur, maximumFractionDigits: 0 }).format(amount); }
   catch { return `${cur} ${Math.round(amount)}`; }
@@ -859,7 +896,7 @@ const uid = () => Math.random().toString(36).slice(2, 10);
 function exampleHabits() {
   const t = keyOf(new Date());
   return [
-    { id: uid(), example: true, type: 'smoking', icon: 'cigarette', name: 'Cigarettes', start: addDays(t, -20), slips: [addDays(t, -6)], cost: 150, currency: 'PHP',
+    { id: uid(), example: true, type: 'smoking', icon: 'cigarette', name: 'Cigarettes', start: addDays(t, -20), slips: [addDays(t, -6)], cost: 150, currency: 'PHP', perDay: 10, years: 8,
       plans: [{ trigger: 'I finish a meal', action: 'go for a five-minute walk', text: 'If I finish a meal, then I will go for a five-minute walk.' }],
       rewards: [{ id: uid(), name: 'New running shoes', icon: 'shoe', kind: 'money', target: 3000, claimed: false },
                 { id: uid(), name: 'Weekend trip to Tagaytay', icon: 'plane', kind: 'days', target: 30, claimed: false },
@@ -904,10 +941,11 @@ function render() {
   syncBackGuard();
 }
 
-const statsBlock = (h, p) => `<div class="stats">
+const statsBlock = (h, p) => `<div class="stats${p.notSmoked !== null ? ' four' : ''}">
   <div class="stat"><span class="eyebrow">${glyph('check', 14)}Clean days</span><b>${p.clean}</b></div>
   <div class="stat"><span class="eyebrow">${glyph('piggy-bank', 14)}Saved</span><b>${h.cost > 0 ? money(p.saved, h.currency) : '—'}</b></div>
-  <div class="stat"><span class="eyebrow">${glyph('ui:trophy', 14)}Best run</span><b>${p.longest}</b></div></div>`;
+  <div class="stat"><span class="eyebrow">${glyph('ui:trophy', 14)}Best run</span><b>${p.longest}</b></div>${p.notSmoked !== null ? `
+  <div class="stat"><span class="eyebrow">${glyph('cigarette-off', 14)}Not smoked</span><b>${p.notSmoked.toLocaleString()}</b></div>` : ''}</div>`;
 const runBlock = p => `<div class="run"><span class="big num">${p.run}</span><span class="muted">day${p.run === 1 ? '' : 's'} in this run</span></div>`;
 // This week, Monday to Sunday (Mark, 2026-11-11): the letters stay in place (M T W T F S S) and the dots fill in as the week goes,
 // so progress is easy to see. Same rules as progress(): before the start is 'none', a slip day is 'slip', an earlier day without a
@@ -998,10 +1036,23 @@ function downloadFile(name, text, type) {
   } catch { return false; }
 }
 const realHabits = () => state.habits.filter(h => !h.example);
+// DDD 8.10 Part 3: right after "Yes, clean day", each habit without a slip today (3 at most) drops its icon into a bin, then the tick pops.
+// It plays once (view.bin lasts for one render), never with "reduce motion", and only here, never on the craving timer.
+// Drugs and cannabis show a neutral star, as they stay discreet on screen (DDD 7.1).
+const BIN_MAX = 3;
+function binPlay() {
+  if (!view.bin || reduceMotion()) return null;
+  const t = todayKey(), hs = state.habits.filter(h => !h.slips.includes(t)).slice(0, BIN_MAX);
+  if (!hs.length) return null;
+  const drops = hs.map((h, i) => `<span class="drop" style="--i:${i}">${glyph(PRIVATE_TYPES.includes(h.type) ? 'star' : habitIcon(h), 26)}</span>`).join('');
+  return { cls: ' binplay', style: ` style="--n:${hs.length}"`, html: `<div class="bin" aria-hidden="true">${drops}<span class="can">${glyph('ui:trash-2', 30)}</span></div>` };
+}
+const NO_BIN = { cls: '', style: '', html: '' };
 function checkinCard() {
   if (!state.habits.length) return '';
   const t = todayKey();
-  if (state.checkin === t) return `<section class="card checkin done"><span class="eyebrow">Today</span><h2 class="with-ic"><span class="tick">${glyph('check', 18)}</span>Checked in.</h2><p class="muted">${cheerFor(t)}</p></section>`;
+  if (state.checkin === t) { const b = binPlay() || NO_BIN;
+    return `<section class="card checkin done${b.cls}"${b.style}><span class="eyebrow">Today</span>${b.html}<h2 class="with-ic"><span class="tick">${glyph('check', 18)}</span>Checked in.</h2><p class="muted">${cheerFor(t)}</p></section>`; }
   if (view.confirmClean) return `<section class="card checkin"><span class="eyebrow">Daily check-in</span><h2>Log today as a clean day?</h2>
     <div class="row"><button class="primary" data-act="checkin">Yes, clean day</button><button class="ghost" data-act="cancelslip">Not now</button></div></section>`;
   // Pick one or more, like the journal chips, then "Log slip" (Mark, 2026-11-12; DDD 8.3).
@@ -1075,10 +1126,11 @@ function todayCard() {
   if (!state.habits.length) return journalCard();
   if (state.checkin !== t) return checkinCard();
   const e = state.journal[t];
-  const head = `<span class="eyebrow">Today</span><h2 class="with-ic"><span class="tick">${glyph('check', 18)}</span>Checked in.</h2><p class="muted">${cheerFor(t)}</p>`;
-  if (e) return `<button class="card checkin done mood-card" data-go="journal" aria-label="Open your journal">${head}
+  const b = binPlay() || NO_BIN;
+  const head = `<span class="eyebrow">Today</span>${b.html}<h2 class="with-ic"><span class="tick">${glyph('check', 18)}</span>Checked in.</h2><p class="muted">${cheerFor(t)}</p>`;
+  if (e) return `<button class="card checkin done mood-card${b.cls}"${b.style} data-go="journal" aria-label="Open your journal">${head}
     <p class="with-ic"><span class="disc m${e.mood}">${faceImg(e.mood, 30)}</span>Today you feel ${moodOf(e.mood)[2].toLowerCase()}.</p><span class="small muted">Tap to add or change a note.</span></button>`;
-  return `<section class="card checkin done mood-card">${head}<h3>How are you feeling?</h3>
+  return `<section class="card checkin done mood-card${b.cls}"${b.style}>${head}<h3>How are you feeling?</h3>
     <p class="eyebrow hint">Tap a face</p>${moodPicker('data-jmood')}</section>`;
 }
 // Gentle support under a "Very low" entry. It follows the country and never reads the note.
@@ -1118,6 +1170,7 @@ function journalScreen() {
             ${state.journal[key] ? `<button type="button" class="ghost danger" data-jremove="${key}">${view.confirmJRemove === key ? 'Tap again to remove' : 'Remove'}</button>` : ''}</div>` : ''}
         </form>
       </section>
+      ${learningCard()}
       ${patternsCard()}
       <section class="card"><h2>Earlier days</h2>
         ${past.length ? past.map(k => { const e = state.journal[k]; const m = moodOf(e.mood);
@@ -1165,6 +1218,7 @@ function backupDataOk(d) {
   const habitOk = h => h && typeof h === 'object' && SAFE_ID.test(h.id) && typeof h.name === 'string' && isDay(h.start)
     && Array.isArray(h.slips) && h.slips.every(isDay) && (h.rewards === undefined || (Array.isArray(h.rewards) && h.rewards.every(rewardOk)))
     && knownIcon(h.icon) && (h.cost === undefined || Number.isFinite(h.cost)) && (h.currency === undefined || /^[A-Z]{3}$/.test(h.currency))
+    && (h.perDay === undefined || perDayOk(h.perDay)) && (h.years === undefined || yearsOk(h.years))
     && (h.slipWhy === undefined || (h.slipWhy && typeof h.slipWhy === 'object' && Object.entries(h.slipWhy).every(([k, v]) => isDay(k)
       && (typeof v === 'string' || (Array.isArray(v) && v.every(t => JTRIGGERS.some(([id]) => id === t)))))))
     && (h.cravings === undefined || (Array.isArray(h.cravings) && h.cravings.every(isDay)))
@@ -1288,22 +1342,26 @@ const PATTERN_DAYS = 60, PATTERN_SLIPS = 3, PATTERN_HITS = 2;
 const TAG_ORDER = [...JTRIGGERS.map(([id]) => id), 'lowmood'];
 const tagRank = t => (TAG_ORDER.includes(t) ? TAG_ORDER.indexOf(t) : TAG_ORDER.length); // slip-screen words come after the chips on a tie
 const whyTag = why => whyChip(why) || (why === 'Something else' ? 'other' : `why:${why}`);
+// The tags around one slip of a habit: journal chips and a low mood on the slip day or the day before, plus the slip screen's answer.
+function slipWindowTags(s, h, k) {
+  const tags = new Set();
+  [k, addDays(k, -1)].forEach(d => {
+    const e = s.journal?.[d]; if (!e) return;
+    const about = Array.isArray(e.habits) ? e.habits : [];
+    if (about.length && !about.includes(h.id)) return;
+    triggersOf(e).forEach(t => tags.add(t));
+    if (Number(e.mood) === 1 || Number(e.mood) === 2) tags.add('lowmood');
+  });
+  slipTags(h, k).forEach(t => tags.add(t));
+  return tags;
+}
 function findPatterns(s, today) {
   return s.habits.map(h => {
     const slips = [...new Set(h.slips)].filter(k => k <= today && dayNum(today) - dayNum(k) < PATTERN_DAYS).sort();
     if (slips.length < PATTERN_SLIPS) return null;
     const hits = {}, last = {};
     slips.forEach(k => {
-      const tags = new Set();
-      [k, addDays(k, -1)].forEach(d => {
-        const e = s.journal?.[d]; if (!e) return;
-        const about = Array.isArray(e.habits) ? e.habits : [];
-        if (about.length && !about.includes(h.id)) return;
-        triggersOf(e).forEach(t => tags.add(t));
-        if (Number(e.mood) === 1 || Number(e.mood) === 2) tags.add('lowmood');
-      });
-      slipTags(h, k).forEach(t => tags.add(t));
-      tags.forEach(t => { hits[t] = (hits[t] || 0) + 1; last[t] = k; });
+      slipWindowTags(s, h, k).forEach(t => { hits[t] = (hits[t] || 0) + 1; last[t] = k; });
     });
     const tag = Object.keys(hits).filter(t => hits[t] >= PATTERN_HITS).sort((a, b) => hits[b] - hits[a] || tagRank(a) - tagRank(b))[0];
     return tag ? { habit: h, tag, hits: hits[tag], slips: slips.length, last: last[tag] } : null;
@@ -1492,6 +1550,40 @@ function otherCardHtml(c, h) {
 const reminderSwitchCard = () => `<section class="card" id="remindCard"><h2>Opening reminders</h2>
   <p class="small muted">A soft card on the home screen after a slip, after a few low days in your journal, or when a pattern shows up. It never shows your notes.</p>
   <div class="row"><button class="ghost" data-act="remindtoggle" role="switch" aria-checked="${remindersOn()}">${remindersOn() ? 'On' : 'Off'}</button></div></section>`;
+// "What Steady is learning" (DDD 8.10 Part 2): what the user told Steady, what it has counted so far, and a three-step meter.
+// The meter moves with journal days and patterns found, never with the number of slips (a slip must never feel like progress):
+// step 1 Getting to know you, step 2 Learning from LEARN_DAYS journal days, step 3 Spotting patterns once a pattern is found.
+const LEARN_DAYS = 3;
+const LEARN_STEPS = ['Getting to know you', 'Learning', 'Spotting patterns'];
+function learningCounts(s, today) {
+  const journal = Object.keys(s.journal || {}).length;
+  // Slip reasons: slips in the last 60 days with chips or a slip-screen answer (a low mood alone isn't a reason).
+  const reasons = s.habits.reduce((n, h) => n + recentSlips(h, today).filter(k => [...slipWindowTags(s, h, k)].some(t => t !== 'lowmood')).length, 0);
+  const patterns = allPatterns(s, today).length;
+  return { journal, reasons, patterns, step: patterns ? 3 : journal >= LEARN_DAYS ? 2 : 1 };
+}
+const LEARN_NEXT = ['Each journal day gives Steady more to learn from. Tap a face above to log one.',
+  'If a slip happens, tap what was going on. It helps Steady spot your triggers.',
+  'Keep logging. Patterns are counted afresh each day, so they change as you do.'];
+// Day one, in the user's own words: "Cigarettes, about 10 a day, for about 8 years". Private habits stay "Private".
+const toldLine = h => PRIVATE_TYPES.includes(h.type) ? 'Private' : [esc(h.name),
+  ...(h.type === 'smoking' && Number.isInteger(h.perDay) ? [`about ${h.perDay} a day`] : []),
+  ...(h.type === 'smoking' && h.years > 0 ? [`for about ${plural(h.years, 'year')}`] : [])].join(', ');
+function learningCard() {
+  const c = learningCounts(state, todayKey());
+  const years = state.habits.find(h => h.type === 'smoking' && Number.isInteger(h.years) && h.years > 0);
+  return `<section class="card" id="learnCard"><h2>What Steady is learning</h2>
+    <ol class="meter" aria-label="Step ${c.step} of 3">${LEARN_STEPS.map((w, i) => `<li class="${i < c.step ? 'on' : ''}"${i + 1 === c.step ? ' aria-current="step"' : ''}>${w}</li>`).join('')}</ol>
+    <h3 class="eyebrow">Day one: what you told Steady</h3>
+    ${state.habits.length ? `<ul class="told">${state.habits.map(h => `<li>${toldLine(h)}</li>`).join('')}</ul>` : '<p class="small muted">Nothing yet. Add a habit to start.</p>'}
+    <h3 class="eyebrow">So far</h3>
+    <div class="stats"><div class="stat"><span class="eyebrow">Journal days</span><b>${c.journal}</b></div>
+      <div class="stat"><span class="eyebrow">Slip reasons</span><b>${c.reasons}</b></div>
+      <div class="stat"><span class="eyebrow">Patterns found</span><b>${c.patterns}</b></div></div>
+    <p><b>Next:</b> ${LEARN_NEXT[c.step - 1]}</p>
+    ${years ? `<p>You smoked for about ${plural(years.years, 'year')}. Every clean day since then is a real change.</p>` : ''}
+    <p class="small muted">Simple counting on this phone, from what you log. Nothing leaves the phone. Note text is never read.</p></section>`;
+}
 // The Patterns card on the journal screen: one line per habit with a pattern.
 function patternsCard() {
   const t = todayKey(), found = allPatterns(state, t);
@@ -1692,6 +1784,7 @@ function habitScreen() {
           <div class="row"><button data-act="cravefor:${h.id}">Craving?</button></div>
           ${ridden(h) ? `<p class="small muted">Cravings ridden out: ${ridden(h)}</p>` : ''}
         </div>
+        ${aboutCard(h)}
         ${safety}
         ${healthCard(h, p)}
         ${tipsCard(h)}
@@ -1912,6 +2005,27 @@ function storeReason(h, id, text, photo) {
   delete r.photo;
   if (!r.text) h.reasons = h.reasons.filter(x => x !== r);
   save(); return 'nophoto';
+}
+// DDD 8.10: About this habit (smoking only). Habits can't be edited after they're added, so the two answers are set here too.
+function aboutCard(h) {
+  if (h.type !== 'smoking') return '';
+  if (view.aboutOpen) return `<section class="card"><h2>About this habit</h2><form id="aboutForm">
+      ${smokingFields('aboutPerDay', 'aboutYears', h)}<p class="small muted">${SMOKING_HINT}</p>
+      <div class="row"><button type="submit" class="primary">Save</button><button type="button" class="ghost" data-act="aboutclose">Cancel</button></div></form></section>`;
+  const row = (label, shown) => `<div class="item"><div class="label"><span class="small muted">${label}</span><b>${shown}</b></div></div>`;
+  return `<section class="card"><h2>About this habit</h2><div class="list">
+      ${row('Cigarettes a day', h.perDay === undefined ? 'Not set' : `${h.perDay} a day`)}
+      ${row('Years smoked', h.years === undefined ? 'Not set' : plural(h.years, 'year'))}</div>
+    <p class="small muted">${SMOKING_HINT}</p>
+    <div class="row"><button data-act="aboutopen">Change</button></div></section>`;
+}
+// Saves the About this habit answers. Returns the toast: 'Saved', or why the answer was refused (the boxes stay open).
+function saveAbout(h, perDay, years) {
+  const a = smokingAnswers(perDay, years);
+  if (a.error) return a.error;
+  setSmoking(h, a); view.aboutOpen = false;
+  save(); render();
+  return 'Saved';
 }
 function reasonsCard(h) {
   const rs = reasonsOf(h), d = view.reasonDraft || {};
@@ -2288,11 +2402,32 @@ function bounceScreen() {
     <button class="primary" data-open="${h.id}">Start my new run</button></div>`;
 }
 
+// DDD 8.10: the two optional boxes, used on Add a habit and on About this habit
+const SMOKING_HINT = 'Optional. Steady uses these to count cigarettes not smoked. They stay on this phone.';
+const smokingFields = (pid, yid, d) => `<div class="two">
+        <label>Cigarettes a day (optional)<input id="${pid}" type="number" min="1" max="${PER_DAY_MAX}" step="1" inputmode="numeric" value="${esc(d.perDay ?? '')}" placeholder="10"></label>
+        <label>Years smoked (optional)<input id="${yid}" type="number" min="0" max="${YEARS_MAX}" step="1" inputmode="numeric" value="${esc(d.years ?? '')}" placeholder="8"></label>
+      </div>`;
+// Builds a new habit from the Add a habit draft: { habit } or { error }. The smoking answers are kept for smoking only.
+function habitFromDraft(d) {
+  const h = { id: uid(), example: false, type: d.type, icon: d.icon || TYPE_ICON[d.type], name: (d.name || '').trim() || TYPES[d.type], start: d.start || todayKey(), slips: [],
+    cost: Math.max(0, Number(d.cost) || 0), currency: d.currency, plans: [], rewards: [],
+    reasons: [] };
+  if (d.type === 'smoking') {
+    const a = smokingAnswers(d.perDay, d.years);
+    if (a.error) return { error: a.error };
+    setSmoking(h, a);
+  }
+  const whyText = (d.why || '').trim().slice(0, REASON_MAX);
+  if (whyText || photoOk(d.whyPhoto)) h.reasons.push({ id: uid(), ...(whyText ? { text: whyText } : {}), ...(photoOk(d.whyPhoto) ? { photo: d.whyPhoto } : {}) });
+  if ((d.rName || '').trim() && Number(d.rTarget) > 0) h.rewards.push({ id: uid(), name: d.rName.trim(), icon: 'gift', kind: 'days', target: Math.round(Number(d.rTarget)), claimed: false });
+  return { habit: h };
+}
 function addScreen() {
   const d = view.draft || {};
   const type = d.type || 'drinking';
   const icon = d.icon || TYPE_ICON[type];
-  const alcohol = type === 'drinking', gambling = type === 'gambling', drugs = type === 'drugs', cannabis = type === 'cannabis';
+  const alcohol = type === 'drinking', gambling = type === 'gambling', drugs = type === 'drugs', cannabis = type === 'cannabis', smoking = type === 'smoking';
   const namePlaceholder = { drinking: 'Evening beers', smoking: 'Cigarettes', vaping: 'Vape', drugs: 'Habit A', cannabis: 'Habit A' }[type] || 'My habit';
   return `<div class="narrow">
     <header class="top"><button class="ghost back" data-go="home">${glyph('arrow-left', 18)}Back</button></header>
@@ -2301,13 +2436,14 @@ function addScreen() {
       <label>What are you stopping?<select id="type">${Object.entries(TYPES).map(([k, v]) => `<option value="${k}" ${type === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
       <fieldset><legend>Pick an icon</legend>${picker(HABIT_ICONS, icon, 'new')}</fieldset>
       <label>Give it a name<input id="name" required maxlength="40" value="${esc(d.name || '')}" placeholder="For example, ${namePlaceholder}"></label>
-      ${drugs || cannabis ? '<p class="small muted">Name it anything you like. Your habits stay on this phone, and Steady shows this one as "Private".</p>' : ''}
+      ${drugs || cannabis ? '<p class="small muted">Name it anything you like. Your habits stay on this phone, and Steady shows its type as "Private".</p>' : ''}
       <label>Started on<input id="start" type="date" required value="${esc(d.start || todayKey())}" max="${todayKey()}"></label>
       <div class="two">
         <label>Cost per day<input id="cost" type="number" min="0" step="any" inputmode="decimal" value="${esc(d.cost ?? '')}" placeholder="0"></label>
         <label>Currency<select id="currency">${CURRENCIES.map(c => `<option ${(d.currency || country().currency) === c ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
       </div>
       <p class="small muted">Your own rough estimate of what this habit costs a day. Steady uses it for the money-saved counter.</p>
+      ${smoking ? `${smokingFields('perDay', 'years', d)}<p class="small muted">${SMOKING_HINT}</p>` : ''}
       <div class="two">
         <label>First reward<input id="rName" maxlength="60" value="${esc(d.rName || '')}" placeholder="Concert ticket"></label>
         <label>At clean days<input id="rTarget" type="number" min="1" step="1" inputmode="numeric" value="${esc(d.rTarget || '')}" placeholder="7"></label>
@@ -2516,7 +2652,7 @@ function bind() {
     });
     document.getElementById('whyNoPhoto')?.addEventListener('click', () => { const d = readDraft(); delete d.whyPhoto; view.draft = d; render(); });
     const readDraft = () => ({ ...(view.draft || {}), type: val('type'), name: val('name'), start: val('start'), cost: val('cost'), currency: val('currency'),
-      rName: val('rName'), rTarget: val('rTarget'), why: val('why'), ack: document.getElementById('ack')?.checked });
+      rName: val('rName'), rTarget: val('rTarget'), why: val('why'), perDay: val('perDay'), years: val('years'), ack: document.getElementById('ack')?.checked });
     document.getElementById('type').addEventListener('change', () => {
       const prev = view.draft || {};
       const d = readDraft();
@@ -2529,12 +2665,9 @@ function bind() {
       e.preventDefault();
       const d = readDraft();
       if ((d.type === 'drinking' || d.type === 'drugs') && !d.ack) { toast('Please read and tick the doctor notice first'); return; }
-      const h = { id: uid(), example: false, type: d.type, icon: d.icon || TYPE_ICON[d.type], name: d.name.trim() || TYPES[d.type], start: d.start || todayKey(), slips: [],
-        cost: Math.max(0, Number(d.cost) || 0), currency: d.currency, plans: [], rewards: [],
-        reasons: [] };
-      const whyText = (d.why || '').trim().slice(0, REASON_MAX);
-      if (whyText || photoOk(d.whyPhoto)) h.reasons.push({ id: uid(), ...(whyText ? { text: whyText } : {}), ...(photoOk(d.whyPhoto) ? { photo: d.whyPhoto } : {}) });
-      if (d.rName.trim() && Number(d.rTarget) > 0) h.rewards.push({ id: uid(), name: d.rName.trim(), icon: 'gift', kind: 'days', target: Math.round(Number(d.rTarget)), claimed: false });
+      const made = habitFromDraft(d);
+      if (made.error) { toast(made.error); return; }
+      const h = made.habit;
       state.habits.unshift(h);
       // Storage full with the photo: keep the habit and the words, leave the photo out (DDD 8.8).
       let note = 'Habit added';
@@ -2644,6 +2777,11 @@ function bind() {
       toast(res === 'nophoto' ? "Your phone's storage is full, so the photo wasn't saved" : res === 'full' ? 'You already have 3 reasons' : 'Reason saved');
     });
   }
+  const aboutForm = document.getElementById('aboutForm');
+  if (aboutForm) aboutForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const h = habitById(view.id); if (h) toast(saveAbout(h, val('aboutPerDay'), val('aboutYears')));
+  });
   const rewardForm = document.getElementById('rewardForm');
   if (rewardForm) rewardForm.addEventListener('submit', e => {
     e.preventDefault();
@@ -2674,7 +2812,7 @@ function act(a) {
   if (a === 'clearex') { state.habits = state.habits.filter(h => !h.example); state.examples = false; save(); render(); toast('Examples removed'); }
   if (a === 'addex') { state.habits = [...state.habits, ...exampleHabits()]; state.examples = true; save(); render(); toast('Examples loaded'); }
   if (a === 'slip') slipFor(view.id);
-  if (a === 'checkin') { state.checkin = todayKey(); save(); render(); }
+  if (a === 'checkin') { state.checkin = todayKey(); save(); view.bin = true; render(); view.bin = false; } // the bin plays on this render only (DDD 8.10)
   if (a === 'checkinslip') {
     if (state.habits.length === 1) slipFor(state.habits[0].id);
     else { view = { name: 'home', pickSlip: true }; render(); }
@@ -2713,6 +2851,7 @@ function act(a) {
   if (a === 'cancelslip') { view = { name: 'home' }; render(); }
   if (a === 'hidesamsung') { state.samsungNoteHidden = true; save(); render(); }
   if (a === 'iconopen' || a === 'iconclose') { view.iconOpen = a === 'iconopen'; render(); }
+  if (a === 'aboutopen' || a === 'aboutclose') { view.aboutOpen = a === 'aboutopen'; render(); }
   if (a === 'rewardopen' || a === 'rewardclose') { view.rewardOpen = a === 'rewardopen'; view.rewardIcon = 'gift'; render(); }
   if (a === 'tipsall' || a === 'tipsless') { view.tipsAll = a === 'tipsall'; render(); }
   if (a === 'planopen') { view.planOpen = true; view.planOwn = false; view.planDraft = null; render(); }
