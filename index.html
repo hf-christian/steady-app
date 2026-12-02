@@ -1516,11 +1516,12 @@ function slipCardHtml({ habit: h, triggers }) {
     const tipChips = [...(whyChip(old) ? [whyChip(old)] : []), ...chips];
     const full = plansOf(h).length >= MAX_PLANS;
     // "For the rest of today" (DDD 8.7): the slip screen already said "A slip is one day…" and gave the research line.
+    // No "Craving?" here: home already has one right under the Today card (Mark, 2026-12-03).
     return `<section class="notice soft opening" aria-label="After today's slip"><span class="eyebrow">${esc(h.name)}</span>
       <h3>For the rest of today</h3>
       ${said.length ? `<p class="small">What was going on: ${said.map(esc).join(', ')}.</p>` : ''}
       ${tipLine(h, tipFor(h, tipChips))}${planLine(h)}${rewardLine(h)}
-      <div class="row"><button data-act="cravefor:${h.id}">Craving?</button>${tipsButton(h)}<button data-act="${full ? 'cardplans' : 'cardplan'}:${h.id}">${full ? 'Manage your if-then plans' : 'Save a new plan'}</button></div></section>`;
+      <div class="row">${tipsButton(h)}<button data-act="${full ? 'cardplans' : 'cardplan'}:${h.id}">${full ? 'Manage your if-then plans' : 'Save a new plan'}</button></div></section>`;
   }
 }
 function otherCardHtml(c, h) {
@@ -1721,9 +1722,9 @@ function home() {
     <div class="home-grid">
       <div class="col">
         ${samsungNote()}
-        ${openingCardHtml()}
         ${todayCard()}
         ${cravingCard()}
+        ${openingCardHtml()}
         ${backupCard()}
         ${state.habits.length ? `<div class="cards">${cards}</div>` : `<div class="card"><h2>Start with one habit</h2><p class="muted">Add something you want to stop. Steady counts your clean days, your money saved and the rewards you set for yourself.</p></div>`}
         <button class="primary mobile-add" data-go="add">${glyph('plus', 18)}Add a habit</button>
